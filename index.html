@@ -1,0 +1,173 @@
+from IPython.display import HTML, display
+
+display(HTML(r"""
+<div id="valentine-wrap" style="
+  height: 540px; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+">
+  <div id="card" style="
+    width: min(720px, 96%);
+    background: white;
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.12);
+    position: relative;
+    overflow: hidden;
+  ">
+    <!-- soft background hearts -->
+    <div style="
+      position:absolute; inset:-60px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,45,122,.18), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(255,153,204,.20), transparent 45%),
+        radial-gradient(circle at 40% 90%, rgba(255,45,122,.12), transparent 45%);
+      filter: blur(0px);
+      z-index:0;
+    "></div>
+
+    <div style="position:relative; z-index:1;">
+      <div style="display:flex; gap:14px; align-items:center; justify-content:center;">
+        <div style="font-size:40px;">💘</div>
+        <h1 style="margin:0; font-size:30px; letter-spacing:.2px; text-align:center;">
+          Japp, will you be my Valentine?
+        </h1>
+        <div style="font-size:40px;">💘</div>
+      </div>
+
+      <p style="text-align:center; margin: 10px 0 18px; color:#444; font-size:16px;">
+        One click = lifetime of cute moments 😄
+      </p>
+
+      <div id="buttons-area" style="
+        height: 240px;
+        margin-top: 10px;
+        position: relative;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(255,0,102,.08), rgba(255,153,204,.08));
+        border: 1px solid rgba(0,0,0,.06);
+      ">
+        <button id="yesBtn" style="
+          position:absolute;
+          left: 50%;
+          top: 55%;
+          transform: translate(-120%, -50%);
+          padding: 14px 22px;
+          border: none;
+          border-radius: 999px;
+          font-size: 18px;
+          cursor: pointer;
+          background: #ff2d7a;
+          color: white;
+          box-shadow: 0 10px 22px rgba(255,45,122,.25);
+        ">YES 💖</button>
+
+        <button id="noBtn" style="
+          position:absolute;
+          left: 50%;
+          top: 55%;
+          transform: translate(20%, -50%);
+          padding: 14px 22px;
+          border: none;
+          border-radius: 999px;
+          font-size: 18px;
+          cursor: not-allowed;
+          background: #222;
+          color: white;
+          opacity: .92;
+        ">NO 🙃</button>
+      </div>
+
+      <div id="result" style="
+        margin-top: 18px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        color: #111;
+        min-height: 28px;
+      "></div>
+
+      <div style="margin-top:10px; text-align:center; color:#666; font-size:13px;">
+        (Try clicking NO… if you can 😈)
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn  = document.getElementById("noBtn");
+  const area   = document.getElementById("buttons-area");
+  const result = document.getElementById("result");
+  const card   = document.getElementById("card");
+
+  function moveNoRandom() {
+    const areaRect = area.getBoundingClientRect();
+    const btnRect  = noBtn.getBoundingClientRect();
+
+    const padding = 14;
+    const maxX = Math.max(padding, areaRect.width  - btnRect.width  - padding);
+    const maxY = Math.max(padding, areaRect.height - btnRect.height - padding);
+
+    const x = padding + Math.random() * (maxX - padding);
+    const y = padding + Math.random() * (maxY - padding);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+    noBtn.style.transform = "translate(0,0)";
+  }
+
+  // Start with random NO position
+  setTimeout(moveNoRandom, 150);
+
+  // Make NO run away when cursor gets close
+  area.addEventListener("mousemove", (e) => {
+    const btnRect  = noBtn.getBoundingClientRect();
+    const dx = e.clientX - (btnRect.left + btnRect.width/2);
+    const dy = e.clientY - (btnRect.top  + btnRect.height/2);
+    const dist = Math.sqrt(dx*dx + dy*dy);
+
+    const dangerRadius = 130; // tweak: bigger = harder to click NO
+    if (dist < dangerRadius) {
+      if (Math.random() < 0.22) result.textContent = "NO is escaping 🏃‍♂️💨";
+      moveNoRandom();
+    }
+  });
+
+  // Extra chaos
+  noBtn.addEventListener("mouseenter", moveNoRandom);
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    moveNoRandom();
+    result.textContent = "Nice try 😜";
+  });
+
+  // YES works
+  yesBtn.addEventListener("click", () => {
+    result.innerHTML = "YAY Japp!! 💞🥰 <span style='font-weight:700;color:#ff2d7a;'>Valentine secured!</span> 🎉";
+
+    // Floating hearts "confetti"
+    for (let i=0; i<22; i++){
+      const h = document.createElement("div");
+      h.textContent = ["💖","💘","💕","💗"][Math.floor(Math.random()*4)];
+      h.style.position = "absolute";
+      h.style.left = (8 + Math.random()*84) + "%";
+      h.style.top = "-12px";
+      h.style.fontSize = (18 + Math.random()*24) + "px";
+      h.style.opacity = 0.95;
+      h.style.zIndex = 2;
+      h.style.transition = "transform 1.5s ease, opacity 1.5s ease";
+      card.appendChild(h);
+
+      requestAnimationFrame(() => {
+        h.style.transform = `translateY(${340 + Math.random()*140}px) rotate(${Math.random()*220}deg)`;
+        h.style.opacity = 0;
+      });
+
+      setTimeout(() => h.remove(), 1600);
+    }
+  });
+})();
+</script>
+"""))
